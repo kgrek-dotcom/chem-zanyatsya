@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чем заняться</title>
+<meta name="claude:search" content="Подборщик занятий на свободное время: одному, с девушкой, с другом или компанией. Опрос из 12 шагов, готовые сценарии, 13 фильтров с выбором нескольких вариантов, 12 настроений, около 180 идей с ценой, длительностью и едой. Кнопка «Мне повезёт», скрытие неподходящих идей, шорт-лист, обмен кодами с друзьями, общий рейтинг, дуэль и случайный выбор.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+/* сверху сценарии и опрос, ниже фильтры и идеи, внизу мой выбор, друзья и финальное решение */
+--bg:#edf1f5;--surface:#ffffff;--ink:#17202b;--muted:#586577;--line:#d3dbe4;
+--accent:#a8204a;--accent-ink:#ffffff;--accent-soft:#f7dfe7;--teal:#13696b;--teal-soft:#d9eeee;--gold:#9a6a00;--gold-soft:#fbefd2;
+--f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-head:"Unbounded","Golos Text",system-ui,sans-serif;
+color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--surface:#19212b;--ink:#e7edf3;--muted:#98a5b4;--line:#2b3644;--accent:#f0698f;--accent-ink:#17080d;--accent-soft:#3a1c28;--teal:#5cc5c6;--teal-soft:#16393a;--gold:#f1c35a;--gold-soft:#3a2f12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--surface:#19212b;--ink:#e7edf3;--muted:#98a5b4;--line:#2b3644;--accent:#f0698f;--accent-ink:#17080d;--accent-soft:#3a1c28;--teal:#5cc5c6;--teal-soft:#16393a;--gold:#f1c35a;--gold-soft:#3a2f12;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:20px 16px 110px;display:flex;flex-direction:column;gap:32px}
+h1,h2,h3{font-weight:500;text-wrap:balance;margin:0}h2{font-size:19px}
+button,textarea,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.btn{padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:15px;text-decoration:none;display:inline-block}.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.note{font-size:13px;color:var(--muted);margin:0}.status{font-size:14px;color:var(--teal);min-height:20px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<header id="top">
+<style>
+#top h1{font-family:var(--f-head);font-size:26px;line-height:1.2}
+#top p{margin:8px 0 0;color:var(--muted);max-width:60ch}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.steps button{display:block;width:100%;text-align:left;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;line-height:1.3}
+.steps button b{display:block;font-weight:500;color:var(--accent);font-size:12px}
+#top label{display:block;margin-top:14px;font-size:13px;color:var(--muted)}
+#top input{margin-top:4px;width:100%;max-width:320px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+@media (max-width:420px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<h1>Чем заняться</h1>
+<p>Одному, с девушкой, с другом или большой компанией. Около 180 идей с ценой, длительностью и едой. Ответьте на вопросы, отметьте подходящее, сравните с друзьями и выберите одно.</p>
+<nav class="steps" aria-label="Шаги">
+<button type="button" data-go="wizard"><b>1</b>Ответить на вопросы</button>
+<button type="button" data-go="ideas"><b>2</b>Отметить идеи</button>
+<button type="button" data-go="friends"><b>3</b>Сравнить с друзьями</button>
+<button type="button" data-go="decide"><b>4</b>Выбрать одно</button>
+</nav>
+<label for="who">Ваше имя, чтобы друзья видели, чей это выбор</label>
+<input id="who" type="text" placeholder="Например, Константин" autocomplete="off">
+</header>
+
+<section id="wizard" aria-labelledby="h-wz">
+<style>
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.preset{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);line-height:1.3}
+.preset b{display:block;font-weight:500;font-size:15px}.preset span{font-size:12px;color:var(--muted)}
+.preset[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+#wz .wq{font-family:var(--f-head);font-size:18px;line-height:1.3}
+.prog{display:flex;gap:3px}.prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}.prog i.done{background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.chip small{margin-left:5px;font-size:12px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.chip[aria-pressed="true"] small{color:var(--accent-ink)}.chip:disabled{opacity:.38;cursor:default}
+@media (max-width:420px){.presets{grid-template-columns:1fr}}
+</style>
+<h2 id="h-wz" style="margin-bottom:6px">Быстрый подбор</h2>
+<p class="note" style="margin-bottom:12px">Нажмите готовый сценарий или ответьте на 12 вопросов. В каждом можно выбрать несколько вариантов.</p>
+<div class="presets" id="presets"></div>
+<div class="panel" id="wz"></div>
+</section>
+
+<section aria-labelledby="h-filters">
+<style>
+#filters{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.fgroup{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.fgroup h3{font-size:14px;color:var(--teal)}.fq{font-size:13px;color:var(--muted);margin:0 0 6px}
+.fhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fhead .acts{display:flex;gap:14px}
+.link{background:none;border:0;padding:4px 0;color:var(--accent);text-decoration:underline;font-size:14px}
+</style>
+<div class="fhead"><h2 id="h-filters">Все фильтры <span id="fcount" style="font-size:14px;color:var(--muted);font-weight:400"></span></h2><div class="acts"><button class="link" id="fold" type="button">Показать</button><button class="link" id="reset" type="button">Сбросить всё</button></div></div>
+<div id="filters"></div>
+</section>
+
+<section id="ideas" aria-labelledby="h-list">
+<style>
+.lhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+#count{font-size:14px;color:var(--muted)}#path{font-size:14px;color:var(--muted);margin:0 0 10px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input{flex:1 1 200px;min-width:0;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.tools select{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+.luck{padding:16px;border-radius:12px;background:var(--gold-soft);border:1px solid var(--gold);margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+.luck b{font-size:18px;font-weight:500}
+#list{display:flex;flex-direction:column;gap:8px;padding:0;margin:0;list-style:none}
+.card{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.card.l1{border-color:var(--accent);background:var(--accent-soft)}.card.l2{border-color:var(--gold);background:var(--gold-soft)}
+.card b{font-weight:500;display:block}.tags{font-size:13px;color:var(--muted);margin-top:2px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.pill.free{background:var(--teal-soft);color:var(--teal);border-color:transparent;font-weight:500}
+.pill.paid{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:500}
+.pill.fr{background:var(--teal-soft);color:var(--teal);border-color:transparent}
+.vote{display:flex;flex-direction:column;gap:6px;flex:none}
+.vb{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px;min-width:112px}
+.vb[aria-pressed="true"].v1{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.vb[aria-pressed="true"].v2{background:var(--gold);border-color:var(--gold);color:var(--surface);font-weight:500}
+.hide{background:none;border:0;padding:2px;font-size:12px;color:var(--muted);text-decoration:underline}
+.empty{padding:16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.more{margin-top:10px;width:100%}
+</style>
+<div class="lhead"><h2 id="h-list">Идеи</h2><span id="count"></span></div>
+<p id="path"></p>
+<div class="tools"><input id="q" type="search" placeholder="Поиск: каток, баня, квест…" aria-label="Поиск по идеям"><select id="sort" aria-label="Сортировка"><option value="def">по умолчанию</option><option value="free">сначала бесплатные</option><option value="exp">сначала дорогие</option><option value="short">сначала короткие</option><option value="fr">сначала выбранные друзьями</option></select></div>
+<div class="btns" style="margin-bottom:12px"><button class="btn main" id="lucky" type="button">Мне повезёт</button><button class="btn" id="showHid" type="button" hidden></button></div>
+<div id="luckBox"></div>
+<ul id="list"></ul>
+<button class="btn more" id="more" type="button" hidden>Показать ещё</button>
+</section>
+
+<section id="shortlist" aria-labelledby="h-short">
+<style>
+.own{display:flex;gap:8px;flex-wrap:wrap}.own input{flex:1 1 200px;min-width:0;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.own select{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.sl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.sl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+h4.sl{margin:6px 0 0;font-size:13px;font-weight:500;color:var(--muted)}
+.x{background:none;border:0;color:var(--muted);font-size:14px;text-decoration:underline;padding:4px}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:14px;line-height:1.5;resize:vertical}
+</style>
+<h2 id="h-short" style="margin-bottom:12px">Мой выбор</h2>
+<div class="panel">
+<div id="slBox"></div>
+<form class="own" id="ownForm"><input id="ownName" type="text" placeholder="Своя идея, например «Дача у Саши»" aria-label="Своя идея" maxlength="80"><select id="ownPay" aria-label="Цена своей идеи"><option value="0">бесплатно</option><option value="1">платно</option></select><button class="btn" type="submit">Добавить</button></form>
+<p class="note">Текст ниже можно отправить в мессенджер, в конце стоит код. Друг открывает эту страницу, отмечает своё и вставляет ваше сообщение в раздел «Друзья».</p>
+<textarea id="out" rows="9" readonly aria-label="Текст выбора для отправки"></textarea>
+<div class="btns"><button class="btn main" id="copyText" type="button">Копировать для чата</button><button class="btn" id="copyCode" type="button">Копировать только код</button></div>
+<p class="status" id="status" role="status"></p>
+</div>
+</section>
+
+<section id="friends" aria-labelledby="h-friends">
+<style>
+.ppl{display:flex;flex-wrap:wrap;gap:6px}
+.person{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:99px;background:var(--teal-soft);color:var(--teal);font-size:14px}
+.person button{background:none;border:0;color:inherit;font-size:13px;padding:0 4px;text-decoration:underline}
+.rank{margin:0;padding:0;list-style:none}
+.rank li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.rank .n{font-variant-numeric:tabular-nums;font-weight:500;color:var(--accent);min-width:42px}
+.rank .who{grid-column:2;font-size:13px;color:var(--muted)}
+.all{display:inline-block;margin-left:6px;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--gold-soft);color:var(--gold);font-weight:500}
+</style>
+<h2 id="h-friends" style="margin-bottom:12px">Друзья</h2>
+<div class="panel">
+<p class="note">Вставьте сообщения друзей целиком, можно сразу несколько. Код начинается с v5.</p>
+<textarea id="fr" rows="4" placeholder="Вставьте сюда сообщение друга" aria-label="Коды выбора друзей"></textarea>
+<div class="btns"><button class="btn main" id="cmp" type="button">Добавить выбор</button></div>
+<p class="status" id="frStatus" role="status"></p>
+<div class="ppl" id="ppl"></div>
+<div id="rankBox"></div>
+</div>
+</section>
+
+<section id="decide" aria-labelledby="h-decide">
+<style>
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duel button{padding:18px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:500;line-height:1.3;min-height:96px}
+.duel button:hover{border-color:var(--accent)}
+.winner{padding:16px;border-radius:12px;background:var(--gold-soft);border:1px solid var(--gold);font-weight:500;font-size:17px}
+.winner small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:4px}
+</style>
+<h2 id="h-decide" style="margin-bottom:12px">Выбрать одно</h2>
+<div class="panel">
+<p class="note" id="poolNote"></p>
+<div class="btns"><button class="btn main" id="duelBtn" type="button">Дуэль: выбирать из двух</button><button class="btn" id="rnd" type="button">Случайно</button></div>
+<div id="decideBox"></div>
+</div>
+</section>
+
+<footer>
+<p class="note">Идеи собраны и дополнены по подборкам <a href="https://t-j.ru/holiday-gid-msk/">Т—Ж</a>, <a href="https://kudago.com/msk/list/mesta-dlya-zimnego-svidaniya/">KudaGo</a>, <a href="https://www.onetwotrip.com/ru/blog/?p=109547">OneTwoTrip</a>, <a href="https://www.aviasales.ru/psgr/article/kuda-pojti-na-svidanie-v-moskve">Aviasales</a>, <a href="https://media.halvacard.ru/entertainment/55-idei-vo-chto-mozhno-poigrat-s-druzyami-ili-vdvoem-s-podrugoi">Халва Медиа</a> и <a href="https://www.gazeta.ru/style/20145799/chem-zanyatsya-kogda-skuchno.shtml">Газеты.ru</a>. Цены примерные, на всех участников.</p>
+</footer>
+
+</main>
+
+<div id="bar" style="position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+<span id="barText" style="font-size:15px"></span>
+<button class="btn main" type="button" data-go="decide">К решению</button>
+</div>
+
+<script>
+/* поля: название | где | режим | длительность | цена | настроения | время суток | подготовка | погода | с кем | транспорт | атмосфера | еда | расстояние
+   погода: a любая, d сухо, s снег и мороз, o сухо или снег. с кем: o один, g девушка, d друг, m 3–4, b 5+.
+   настроения: t поговорить, f повеселиться, m вместе, r отдохнуть, l романтика, k новое, x адреналин, s спорт, c творчество, n природа, y уют, e вкусно */
+const RAW=`Настольные игры|h|a|34|0|fmt|den|0|a|gdmb|n|u|1|0
+Готовим ужин вместе|h|a|23|1|mlye|e|2|a|gdm|n|u|2|0
+Печём что-нибудь к празднику|h|a|23|1|mcye|de|2|a|ogdm|n|u|1|0
+Танцы под общий плейлист|h|a|12|0|fl|en|0|a|ogdmb|n|u|0|0
+Йога или домашняя тренировка|h|a|12|0|sr|md|0|a|ogd|n|u|0|0
+Украшаем дом к Новому году|h|a|23|1|mcy|de|2|a|ogdm|n|u|0|0
+Приставка или видеоигры|h|p|23|0|fx|den|0|a|ogdm|n|u|1|0
+Сериал-марафон|h|p|34|0|ry|den|0|a|ogd|n|u|1|0
+Киновечер с проектором и попкорном|h|p|23|1|rly|en|2|a|ogdm|n|u|1|0
+Смотрим старые фото и видео|h|p|12|0|tly|de|0|a|gd|n|u|0|0
+Разговоры за чаем под пледом|h|c|23|0|tly|den|0|a|gdm|n|u|1|0
+Пазл или конструктор|h|c|34|1|mry|den|2|a|ogd|n|u|0|0
+Онлайн-мастер-класс: рисуем, лепим|h|c|23|1|ck|de|2|a|ogdm|n|u|0|0
+Спа-вечер: маски и ванна с пеной|h|c|23|1|rly|en|2|a|og|n|u|0|0
+Планируем поездку и цели на год|h|c|23|0|tk|de|0|a|ogdm|n|u|1|0
+Читаем, каждый своё|h|c|23|0|ry|den|0|a|og|n|u|1|0
+Романтический ужин при свечах|h|c|23|2|lye|e|2|a|g|n|u|2|0
+Расхламление вместе под музыку|h|a|23|0|m|md|0|a|ogd|n|u|0|0
+Квиз или викторина онлайн|h|p|23|0|fk|e|0|a|gdmb|n|u|1|0
+Мафия или имаджинариум|h|a|34|0|ft|en|0|a|mb|n|u|1|0
+Крокодил, шляпа, данетки, твистер|h|a|12|0|f|en|0|a|mb|n|u|1|0
+Домашнее антикафе: игры вместо застолья|h|a|34|1|ft|en|2|a|mb|n|u|1|0
+Дегустация чая и сладостей|h|c|23|2|tke|e|2|a|gdm|n|u|1|0
+Смотрим классику и обсуждаем|h|p|34|0|tk|en|0|a|ogdm|n|u|1|0
+Караоке дома|h|a|23|0|f|en|0|a|gdmb|n|u|1|0
+Арт-вечер: рисуем на холстах|h|c|23|1|clf|e|2|a|gdm|n|u|1|0
+Домик из подушек и кино|h|c|34|0|rly|en|0|a|g|n|u|1|0
+Готовим блюдо новой кухни|h|a|23|1|mke|de|2|a|ogdm|n|u|2|0
+Письма себе в будущее|h|c|12|0|tl|en|0|a|ogd|n|u|0|0
+Список «100 целей» на год|h|c|12|0|tk|den|0|a|ogd|n|u|0|0
+Вишлисты и идеи подарков|h|c|12|0|t|den|0|a|gdm|n|u|0|0
+Пицца своими руками|h|a|23|1|mfe|e|2|a|gdmb|n|u|2|0
+Вечер настольных ролевых игр|h|a|4|0|fc|en|1|a|mb|n|u|1|0
+Учим новый навык по видео: фокусы, жонглирование|h|a|12|0|kf|den|0|a|ogd|n|u|0|0
+Учим иностранный язык вместе|h|c|12|0|k|e|0|a|ogd|n|u|0|0
+Медитация или дыхательная практика|h|c|12|0|r|mn|0|a|og|n|u|0|0
+Собираем общий плейлист года|h|c|12|0|tc|en|0|a|gd|n|u|0|0
+Карточные игры|h|a|12|0|ft|den|0|a|gdm|n|u|1|0
+Какао или глинтвейн и разговоры|h|c|12|1|tye|en|2|a|gdm|n|u|1|0
+Фотосессия дома|h|a|12|0|clf|d|0|a|gd|n|u|0|0
+Делаем новогодние открытки|h|c|12|1|cy|de|2|a|ogdm|n|u|0|0
+Головоломки и кроссворды|h|c|12|0|kr|den|0|a|og|n|u|0|0
+Фондю или раклет|h|c|23|2|ely|e|2|a|gdm|n|u|2|0
+Онлайн-игра с друзьями|h|a|23|0|fx|en|0|a|odm|n|u|0|0
+Вечер «а помнишь»: истории и воспоминания|h|c|12|0|tl|en|0|a|gdm|n|u|1|0
+Перестановка в комнате|h|a|23|0|mc|d|0|a|og|n|u|0|0
+Ленивое утро и долгий завтрак|h|c|23|0|ry|m|0|a|og|n|u|2|0
+Документальный фильм и обсуждение|h|p|12|0|kt|en|0|a|ogd|n|u|1|0
+Готовим еду на неделю вперёд|h|a|23|1|m|d|2|a|og|n|u|2|0
+Пересаживаем цветы и обновляем уголок|h|c|12|1|cry|d|2|a|og|n|u|0|0
+Поездка за город без цели|c|a|4|1|tn|md|0|o|ogdm|c|u|1|3
+Караоке в машине|c|a|12|0|f|en|0|a|gdm|c|u|0|2
+Загородный парк или лес|c|a|34|0|nr|md|2|o|ogdm|c|u|1|3
+Мойка и уход за машиной|c|a|12|1|m|md|0|d|od|c|p|0|1
+Огни вечерней Москвы из машины|c|p|23|0|rly|e|0|a|ogdm|c|p|0|2
+Подкаст или аудиокнига в дороге|c|p|23|0|rk|den|0|a|og|c|u|0|2
+Ярмарка в области|c|p|34|1|fe|d|0|o|gdmb|c|p|2|3
+Загородный ресторан|c|p|34|2|tle|de|1|a|gdmb|c|p|2|3
+Закат на смотровой с термосом|c|c|12|0|tln|e|2|o|ogd|c|u|1|2
+Тихое место у воды, чай из термоса|c|c|23|0|trn|de|2|o|ogd|c|u|1|3
+Соседний город на день|c|p|4|2|kf|md|1|a|gdm|c|p|2|3
+Усадьба или парк-музей за городом|c|p|34|1|kn|d|0|o|ogdm|c|p|1|3
+Термальные источники в области|c|c|4|3|r|md|1|a|gdm|c|p|2|3
+Ночной кофе и пустой город|c|c|12|1|tl|n|0|a|ogd|c|u|1|2
+Смотрим на самолёты у аэропорта|c|c|23|0|tlx|en|0|a|ogd|c|u|0|3
+Старинный городок или монастырь|c|p|4|1|k|md|0|a|ogdm|c|p|2|3
+Ферма с альпаками|c|p|34|2|kly|d|1|o|ogdm|c|p|1|3
+Сыроварня с экскурсией и дегустацией|c|p|4|2|ke|d|1|a|gdm|c|p|2|3
+Едем за живой ёлкой|c|a|34|2|m|d|0|s|gdm|c|p|0|3
+Автокинотеатр|c|p|23|2|rl|en|1|a|gdm|c|p|1|2
+Еда навынос и разговоры в машине|c|c|12|1|te|en|0|a|gd|c|u|2|2
+Поездка на выходные с ночёвкой|c|p|4|3|kfn|md|1|a|gdm|c|p|2|3
+Звёзды за городом|c|c|23|0|lnr|n|2|o|ogd|c|u|1|3
+Глэмпинг или домик в лесу|c|c|4|3|nrl|md|1|a|gdm|c|u|2|3
+Полёт на воздушном шаре|c|a|23|3|xl|m|1|d|gd|c|p|0|3
+Волонтёрство в приюте для животных|c|a|23|0|mly|d|2|a|ogdm|c|u|0|3
+Электричкой в «пряничный» городок|o|p|4|1|kn|md|0|o|ogdm|w|p|2|3
+Каток|o|a|23|1|fs|de|0|s|ogdmb|w|p|1|2
+Конькобежное бинго: три катка за день|o|a|4|2|fs|de|0|s|gdmb|w|p|1|2
+Лыжи или сноуборд|o|a|4|2|xs|md|1|s|ogdmb|c|p|2|3
+Тюбинг на склоне|o|a|23|2|fx|d|1|s|gdmb|c|p|1|3
+Быстрая прогулка или бег|o|a|12|0|s|md|0|o|ogd|w|u|0|1
+Снежки и снеговик|o|a|12|0|f|d|2|s|gdmb|w|u|0|1
+Санки на ближайшей горке|o|a|12|0|fx|d|2|s|gdmb|w|p|0|1
+Новогодний центр города пешком|o|p|23|0|rly|e|0|o|ogdmb|w|p|0|2
+Арт-павильоны «Зимы в Москве»|o|p|23|0|kfy|de|0|o|ogdmb|w|p|0|2
+Ярмарка и глинтвейн|o|p|23|1|fey|de|0|o|gdmb|w|p|1|2
+Фотопрогулка|o|p|23|0|ck|d|0|o|ogd|w|u|0|2
+Уличная еда: пробуем всё подряд|o|p|23|1|fe|de|0|o|gdm|w|p|2|2
+Парк, скамейка, кофе из термоса|o|c|12|0|trn|md|2|o|ogd|w|u|1|1
+Прогулка без цели по району|o|c|12|0|tr|mde|0|o|ogdm|w|u|0|1
+Заснеженный лес, неспешная прогулка|o|c|34|0|nr|md|2|s|ogdm|c|u|1|3
+Костёр и чай на природе|o|c|34|1|tnry|de|2|o|gdmb|c|u|1|3
+Кофе навынос и наблюдение за городом|o|c|12|1|t|md|0|o|ogd|w|p|1|1
+Новый район или набережная|o|p|23|0|k|md|0|o|ogdm|w|p|0|2
+Пешая экскурсия по истории города|o|p|23|1|k|d|1|o|ogdmb|w|p|0|2
+Ночная прогулка по заснеженному городу|o|c|23|0|tl|n|0|s|og|w|u|0|1
+Скандинавская ходьба в парке|o|a|12|0|sn|md|0|o|ogd|w|u|0|1
+Обход ёлок и новогодних инсталляций|o|p|23|0|rly|e|0|o|ogdm|w|p|0|2
+Ледовые скульптуры на Поклонной горе|o|p|12|1|kl|de|0|s|ogdm|w|p|0|2
+Двор «Мосфильма»: ретромашины и декорации|o|p|12|1|k|d|1|o|ogdm|w|p|0|2
+Кормим птиц в парке|o|c|1|0|rn|md|2|o|og|w|u|0|1
+Городской квест или геокешинг|o|a|23|0|fk|d|2|o|gdm|w|u|0|2
+Хоккей или футбол во дворе|o|a|12|0|fs|d|2|s|mb|w|p|0|1
+Зимняя рыбалка|o|c|4|1|rn|m|2|s|od|c|u|1|3
+Лыжня в лесопарке|o|a|23|1|sn|md|1|s|ogd|w|u|0|2
+Фигуры из снега|o|a|12|0|cf|d|0|s|gdmb|w|u|0|1
+Пикник в снегу с термосом|o|c|23|1|lny|d|2|s|gdm|c|u|2|3
+Смотровая площадка в городе|o|p|12|0|lk|e|0|o|ogdm|w|p|0|2
+Обход кофеен района|o|p|23|1|te|d|0|o|gd|w|p|1|1
+Собачьи упряжки или конная прогулка|o|a|23|3|xn|d|1|s|gdm|c|p|0|3
+Зоопарк зимой|o|p|23|1|kn|d|0|o|ogdm|w|p|1|2
+Прогулка с фотозаданиями|o|a|12|0|fc|d|0|o|gdm|w|u|0|1
+Встреча на месте первого свидания|o|c|12|1|lt|e|0|o|g|w|p|1|2
+Открытый бассейн с подогревом|o|a|23|2|rls|d|1|a|ogdm|w|p|1|2
+Спортзал или бассейн|b|a|23|1|s|mde|0|a|ogd|w|p|0|1
+Скалодром|b|a|23|2|sx|de|1|a|ogdm|w|p|0|2
+Боулинг или бильярд|b|a|23|1|f|den|0|a|gdmb|w|p|2|2
+Квест-комната|b|a|23|2|fxm|de|1|a|gdm|w|p|0|2
+Лазертаг|b|a|23|2|fx|de|1|a|dmb|w|p|0|2
+Картинг|b|a|12|2|x|de|1|a|odmb|w|p|0|2
+Караоке-бар|b|a|23|2|f|en|1|a|gdmb|w|p|2|2
+Батутный парк|b|a|12|1|fs|d|1|a|gdmb|w|p|0|2
+Аквапарк|b|a|4|3|fx|d|1|a|gdmb|w|p|2|2
+Серфинг в волновом бассейне|b|a|12|3|xsk|d|1|a|ogd|w|p|0|2
+Тир или стрельба из лука|b|a|12|2|x|de|1|a|odm|w|p|0|2
+Кино|b|p|23|1|r|den|1|a|ogdm|w|p|1|2
+Кинозал на двоих|b|c|23|3|lr|e|1|a|g|w|u|1|2
+Театр|b|p|23|3|kl|e|1|a|ogdm|w|p|1|2
+Концерт|b|p|23|3|fl|e|1|a|ogdmb|w|p|1|2
+Джаз-клуб|b|p|23|2|lr|n|1|a|gdm|w|p|2|2
+Выставка или музей|b|p|23|1|kt|d|0|a|ogdm|w|p|0|2
+Музей с ночной программой|b|p|23|1|kl|n|1|a|gdm|w|p|0|2
+Планетарий|b|p|12|1|kl|d|1|a|ogdm|w|p|0|2
+Океанариум|b|p|34|2|kl|d|0|a|ogdm|w|p|1|2
+Стендап|b|p|23|2|f|e|1|a|ogdmb|w|p|1|2
+Шоу или цирк|b|p|23|2|f|de|1|a|gdmb|w|p|1|2
+Иммерсивный спектакль|b|p|23|3|kl|e|1|a|gdm|w|p|0|2
+Органный концерт при свечах|b|p|12|2|lr|e|1|a|og|w|p|0|2
+Лекция или встреча по интересам|b|p|23|0|k|e|1|a|ogd|w|p|0|2
+Творческая встреча: коллаж, зин, скетч|b|c|23|0|ck|d|1|a|ogd|w|p|0|2
+Антикафе с настолками|b|p|34|1|ft|de|0|a|gdmb|w|p|1|2
+Бар с паб-квизом|b|a|23|2|fk|e|1|a|dmb|w|p|2|2
+Новогодний маркет в торговом центре|b|p|12|1|f|de|0|a|ogdm|w|p|1|2
+Барахолка или винтажный рынок|b|p|23|0|fk|md|0|a|ogd|w|p|1|2
+Аркадные автоматы|b|a|12|1|f|de|0|a|ogdm|w|p|1|2
+VR-клуб|b|a|12|2|fx|de|1|a|odm|w|p|0|2
+Пинг-понг или падел|b|a|12|1|fs|de|1|a|dm|w|p|0|2
+Каток в помещении|b|a|12|1|fs|de|0|a|gdmb|w|p|0|2
+Роллердром|b|a|12|1|fs|de|0|a|gdmb|w|p|0|2
+Боксёрская тренировка|b|a|12|1|sx|mde|1|a|od|w|p|0|1
+Йога-студия|b|c|12|1|rs|me|1|a|og|w|p|0|1
+Пробный урок танцев|b|a|12|1|lsk|e|1|a|og|w|p|0|2
+Пробный урок музыки или вокала|b|c|12|1|ck|de|1|a|o|w|u|0|2
+Вечеринка или клуб|b|a|34|2|fx|n|0|a|dmb|w|p|1|2
+Кофейня с книгой|b|c|23|1|ry|md|0|a|og|w|p|1|1
+Скетчинг или каллиграфия в кафе|b|c|12|1|cr|d|0|a|og|w|p|1|1
+Завтрак в кафе|b|c|12|1|tey|m|0|a|ogdm|w|p|2|1
+Книжный магазин или библиотека|b|c|12|0|kr|md|0|a|ogd|w|u|0|1
+Котокафе|b|c|12|1|ry|d|0|a|ogd|w|p|1|2
+Дегустация в чайной|b|c|12|1|tke|d|0|a|gd|w|p|1|2
+Каппинг у обжарщика кофе|b|c|12|1|ke|d|1|a|ogd|w|p|1|2
+Баня|b|c|4|3|r|d|1|a|gdm|w|p|1|2
+Хамам|b|c|23|2|r|d|1|a|ogd|w|u|0|2
+Спа-день|b|c|34|3|rl|d|1|a|og|w|u|1|2
+Флоатинг или массаж|b|c|12|3|r|d|1|a|og|w|u|0|2
+Керамика|b|c|23|2|cm|de|1|a|ogdm|w|p|0|2
+Свечи или парфюм своими руками|b|c|23|2|cl|de|1|a|ogd|w|p|0|2
+Рисование с бокалом вина|b|c|23|2|clf|e|1|a|gdm|w|p|1|2
+Кулинарный мастер-класс|b|a|23|2|mke|de|1|a|gdm|w|p|2|2
+Ужин в ресторане|b|c|23|3|tle|e|1|a|gdmb|w|p|2|2
+Ужин или кофе на высоте с панорамой|b|c|12|3|le|e|1|a|gd|w|p|2|2
+Ресторан необычной кухни|b|c|23|2|ke|de|1|a|gdm|w|p|2|2
+Гастромаркет|b|p|23|2|fe|de|0|a|gdmb|w|p|2|2
+Посиделки в баре|b|c|23|2|tf|en|0|a|dmb|w|p|1|2
+Лаунж или кальянная|b|c|23|2|tr|en|0|a|gdm|w|p|1|2
+Фотосессия в студии|b|a|12|3|lc|d|1|a|gdm|w|p|0|2
+Ярмарка хендмейда|b|p|12|1|c|d|0|a|ogd|w|p|0|2
+Оранжерея или фестиваль орхидей|b|c|12|1|rkn|d|0|a|ogd|w|u|0|2
+Теплоход-ледокол по реке|b|p|23|2|lke|de|1|a|gdm|w|p|2|2
+Шахматный клуб|b|c|23|0|k|e|0|a|od|w|p|0|2`;
+const ACT=RAW.split('\n').map((l,i)=>{const [n,p,m,d,c,v,tod,pr,w,g,tr,atm,food,dist]=l.split('|');return{id:i,n,p,m,d,c,v,tod,pr,w,g,tr,atm,food,dist}});
+const PL={h:'Дома',c:'В машине',o:'На улице',b:'В здании'};
+const MO={a:'Активно',p:'Смотреть и слушать',c:'Спокойно'};
+const TR={n:'Никуда не едем',w:'Пешком или на метро',c:'На машине'};
+const BUD={'0':'Бесплатно','1':'до 1 000 ₽','2':'до 3 000 ₽','3':'дороже 3 000 ₽'};
+const DUR={'1':'до 1 часа','2':'1–2 часа','3':'2–4 часа','4':'полдня и больше'};
+const TOD={m:'Утром',d:'Днём',e:'Вечером',n:'Ночью'};
+const PREP={'0':'Можно прямо сейчас','1':'Готовы забронировать','2':'Готовы что-то взять с собой'};
+const WEA={bad:'Дождь или слякоть',dry:'Сухо, лёгкий минус',snow:'Снег и мороз'};
+const GRP={o:'Один',g:'С девушкой',d:'С другом',m:'Компания 3–4',b:'Компания 5 и больше'};
+const VIB={t:'Поговорить',f:'Повеселиться',m:'Сделать что-то вместе',r:'Отдохнуть',l:'Романтика',k:'Узнать новое',x:'Адреналин',s:'Спорт и движение',c:'Творчество',n:'Природа',y:'Уют',e:'Вкусно поесть'};
+const ATM={u:'Уединённо',p:'Среди людей'};
+const FOOD={'0':'Без еды','1':'Перекус или кофе','2':'Нормально поесть'};
+const DIST={'0':'Не выходя из дома','1':'Рядом, до 15 минут','2':'По городу','3':'За город'};
+const PRICE={'1':'до 1 000 ₽','2':'до 3 000 ₽','3':'дороже 3 000 ₽'};
+const DS={'1':'до 1 ч','2':'1–2 ч','3':'2–4 ч','4':'полдня+'};
+const PS={'0':'без подготовки','1':'нужна бронь','2':'нужно что-то взять'};
+const FS={'1':'перекус или кофе','2':'можно поесть'};
+const DSH={'0':'дома','1':'рядом','2':'по городу','3':'за городом'};
+const GROUPS=[
+{t:'С кем и настроение',s:[{k:'g',q:'С кем',o:GRP},{k:'v',q:'Настроение',o:VIB},{k:'atm',q:'Атмосфера',o:ATM}]},
+{t:'Где и как далеко',s:[{k:'p',q:'Где',o:PL},{k:'dist',q:'Как далеко',o:DIST},{k:'tr',q:'Как добираться',o:TR},{k:'m',q:'Сколько сил',o:MO}]},
+{t:'Деньги и еда',s:[{k:'c',q:'Бюджет на всех',o:BUD},{k:'food',q:'Еда',o:FOOD}]},
+{t:'Время',s:[{k:'d',q:'Сколько займёт',o:DUR},{k:'tod',q:'Время суток',o:TOD},{k:'pr',q:'Подготовка',o:PREP}]},
+{t:'Погода',s:[{k:'w',q:'Какая погода сейчас',o:WEA,one:true}]}];
+const STEPS=GROUPS.flatMap(g=>g.s);
+const SK=Object.fromEntries(STEPS.map(s=>[s.k,s]));
+const LET=new Set(['d','tod','v','g']);
+const WZ=[
+{k:'g',q:'С кем проводите время?'},{k:'d',q:'Сколько у вас времени?'},{k:'tod',q:'Когда хотите заняться?'},
+{k:'c',q:'Какой бюджет на всех?'},{k:'dist',q:'Как далеко готовы выбраться?'},{k:'p',q:'Где хотите быть?'},
+{k:'m',q:'Сколько у вас сил?'},{k:'v',q:'Какое настроение?'},{k:'atm',q:'Уединение или люди вокруг?'},
+{k:'food',q:'Что с едой?'},{k:'w',q:'Какая погода за окном?'},{k:'pr',q:'Сколько готовы готовиться?'}];
+const PRESETS=[
+{n:'Вечер с девушкой',h:'романтика и уют, вечером',F:{g:['g'],tod:['e'],v:['l','y']}},
+{n:'Одному и бесплатно',h:'перезагрузиться без трат',F:{g:['o'],c:['0']}},
+{n:'Компанией повеселиться',h:'3 и больше человек',F:{g:['m','b'],v:['f','x']}},
+{n:'Прямо сейчас',h:'рядом, без сборов, до 2 часов',F:{pr:['0'],dist:['0','1'],d:['1','2']}},
+{n:'Выбраться на природу',h:'за город, лес и воздух',F:{v:['n'],dist:['3']}},
+{n:'Поесть и поболтать',h:'с едой и разговорами',F:{food:['2'],v:['t','e']}},
+{n:'Активный выходной',h:'спорт, движение, адреналин',F:{m:['a'],v:['s','x']}},
+{n:'Если на улице мерзко',h:'в тепле и не под дождём',F:{w:['bad'],p:['h','b']}}];
+const LS='chem-zanyatsya-v5';
+let st={F:{},q:'',lv:{},hid:[],showHid:false,own:[],friends:[],name:'',fold:true,sort:'def',wz:0,lim:20,duel:null,win:null,luck:null,preset:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{window.claude?.hot?.snapshot(()=>st)}catch(e){}
+try{localStorage.setItem(LS,JSON.stringify({lv:st.lv,hid:st.hid,own:st.own,friends:st.friends,name:st.name}))}catch(e){}}
+function match(a,f){
+for(const k in f){const s=f[k];if(!s||!s.length)continue;let ok;
+if(k==='w'){const x=s[0];ok=x==='bad'?a.w==='a':x==='dry'?'ado'.includes(a.w):'aso'.includes(a.w)}
+else if(LET.has(k))ok=s.some(v=>a[k].includes(v));
+else ok=s.includes(a[k]);
+if(!ok)return false}
+return true}
+const visible=a=>st.showHid||!st.hid.includes(a.id);
+const cnt=f=>ACT.filter(a=>visible(a)&&match(a,f)).length;
+const priceText=a=>a.c==='0'?'бесплатно':'платно, '+PRICE[a.c];
+const durText=a=>a.d.split('').map(x=>DS[x]).join(' / ');
+function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
+function people(){return[{name:st.name.trim()||'Я',s:Object.entries(st.lv).map(([i,l])=>[+i,l]),x:st.own.map(o=>[o.n,o.l,o.c])}].concat(st.friends)}
+let LBL={};
+function consensus(){
+const M={};LBL={};
+people().forEach(p=>{
+(p.s||[]).forEach(([i,l])=>{if(!ACT[i])return;const k='i'+i;LBL[k]=ACT[i].n;(M[k]=M[k]||[]).push({who:p.name,l})});
+(p.x||[]).forEach(([n,l,c])=>{const k='x:'+String(n).trim().toLowerCase();if(!LBL[k])LBL[k]=n+(c==1?' (платно)':' (бесплатно)');(M[k]=M[k]||[]).push({who:p.name,l})})});
+return Object.entries(M).map(([k,v])=>({k,v,n:v.length,sc:v.reduce((s,x)=>s+x.l,0)})).sort((a,b)=>b.n-a.n||b.sc-a.sc)}
+function chip(k,key,label,wz){
+const n=cnt(Object.assign({},st.F,{[k]:[key]}));const on=(st.F[k]||[]).includes(key);
+return '<button type="button" class="chip'+(wz?' wzc':'')+'" data-k="'+k+'" data-v="'+key+'" aria-pressed="'+on+'"'+((n===0&&!on)?' disabled':'')+'>'+label+'<small>'+n+'</small></button>'}
+function renderPresets(){$('presets').innerHTML=PRESETS.map((p,i)=>'<button type="button" class="preset" data-pre="'+i+'" aria-pressed="'+(st.preset===i)+'"><b>'+p.n+'</b><span>'+p.h+' · '+cnt(p.F)+'</span></button>').join('')}
+function renderWizard(){
+const box=$('wz');const i=st.wz;
+const prog='<div class="prog" aria-hidden="true">'+WZ.map((_,j)=>'<i class="'+(j<i?'done':'')+'"></i>').join('')+'</div>';
+const n=cnt(st.F);
+if(i>=WZ.length){
+box.innerHTML=prog+'<p class="wq">Подходит '+n+' '+plural(n,'идея','идеи','идей')+'</p><p class="note">Отметьте понравившиеся ниже или нажмите «Мне повезёт». Уточнить можно во всех фильтрах.</p><div class="btns"><button class="btn main" type="button" data-go="ideas">Смотреть идеи</button><button class="btn" type="button" id="wzAgain">Пройти заново</button></div>';return}
+const s=WZ[i],o=SK[s.k].o,one=SK[s.k].one;
+const sel=(st.F[s.k]||[]).length;
+box.innerHTML=prog+'<p class="note">Вопрос '+(i+1)+' из '+WZ.length+' · сейчас подходит '+n+'</p><p class="wq">'+s.q+'</p>'+(one?'':'<p class="note">Можно выбрать несколько</p>')+'<div class="chips">'+Object.keys(o).map(key=>chip(s.k,key,o[key],true)).join('')+'</div><div class="btns">'+(i>0?'<button class="btn" type="button" id="wzBack">Назад</button>':'')+(sel?'<button class="btn main" type="button" id="wzNext">Дальше</button>':'<button class="btn" type="button" id="wzSkip">Не важно</button>')+'<button class="btn" type="button" id="wzEnd">Хватит, показать идеи</button></div>'}
+function renderFilters(){
+const n=Object.values(st.F).filter(v=>v&&v.length).length;
+$('fcount').textContent=n?'· выбрано: '+n:'· 13 фильтров';
+$('fold').textContent=st.fold?'Показать':'Скрыть';
+const box=$('filters');box.hidden=st.fold;
+if(st.fold){box.innerHTML='';return}
+box.innerHTML=GROUPS.map(g=>'<div class="fgroup"><h3>'+g.t+'</h3>'+g.s.map(s=>'<div><p class="fq">'+s.q+(s.one?'':' · можно несколько')+'</p><div class="chips">'+Object.keys(s.o).map(key=>chip(s.k,key,s.o[key])).join('')+'</div></div>').join('')+'</div>').join('')}
+function shown(){
+const q=st.q.trim().toLowerCase();
+let r=ACT.filter(a=>visible(a)&&match(a,st.F)&&(!q||a.n.toLowerCase().includes(q)));
+if(st.sort==='free')r.sort((a,b)=>a.c-b.c||a.id-b.id);
+else if(st.sort==='exp')r.sort((a,b)=>b.c-a.c||a.id-b.id);
+else if(st.sort==='short')r.sort((a,b)=>a.d[0]-b.d[0]||a.id-b.id);
+else if(st.sort==='fr'){const fc=id=>st.friends.filter(f=>(f.s||[]).some(([i])=>i===id)).length;r.sort((a,b)=>fc(b.id)-fc(a.id)||a.id-b.id)}
+return r}
+function pills(a,fi){
+const price=a.c==='0'?'<span class="pill free">Бесплатно</span>':'<span class="pill paid">Платно · '+PRICE[a.c]+'</span>';
+return '<div class="pills">'+price+'<span class="pill">'+PS[a.pr]+'</span>'+(a.food!=='0'?'<span class="pill">'+FS[a.food]+'</span>':'')+'<span class="pill">'+DSH[a.dist]+'</span>'+(fi&&fi[a.id]?'<span class="pill fr">Выбрали: '+esc(fi[a.id].join(', '))+'</span>':'')+'</div>'}
+function voteBtns(a){const l=st.lv[a.id]||0;
+return '<button type="button" class="vb v1" data-id="'+a.id+'" data-l="1" aria-pressed="'+(l===1)+'">'+(l===1?'✓ Подходит':'Подходит')+'</button><button type="button" class="vb v2" data-id="'+a.id+'" data-l="2" aria-pressed="'+(l===2)+'">'+(l===2?'★ Очень хочу':'☆ Очень хочу')+'</button>'}
+function renderList(){
+const r=shown();
+$('count').textContent='Найдено: '+r.length+' из '+ACT.length;
+const parts=STEPS.filter(s=>(st.F[s.k]||[]).length).map(s=>st.F[s.k].map(v=>s.o[v]).join(' или '));
+$('path').textContent=parts.length?parts.join(' · '):'Фильтры не выбраны, показано всё';
+const sh=$('showHid');sh.hidden=!st.hid.length;sh.textContent=st.showHid?'Спрятать скрытые':'Показать скрытые ('+st.hid.length+')';
+const fi={};st.friends.forEach(f=>(f.s||[]).forEach(([i])=>{(fi[i]=fi[i]||[]).push(f.name)}));
+const lb=$('luckBox');
+if(st.luck!==null&&ACT[st.luck]){const a=ACT[st.luck];
+lb.innerHTML='<div class="luck"><span class="note">Попробуйте</span><b>'+a.n+'</b><div class="tags">'+PL[a.p]+' · '+MO[a.m].toLowerCase()+' · '+durText(a)+'</div>'+pills(a,fi)+'<div class="btns">'+voteBtns(a)+'<button class="btn" type="button" id="lucky2">Другой вариант</button><button class="btn" type="button" data-hide="'+a.id+'">Не предлагать</button></div></div>'}else lb.innerHTML='';
+const more=$('more');
+if(!r.length){$('list').innerHTML='<li class="empty">Под такие условия ничего нет. Снимите один из фильтров или очистите поиск.</li>';more.hidden=true;return}
+$('list').innerHTML=r.slice(0,st.lim).map(a=>{const l=st.lv[a.id]||0;const hid=st.hid.includes(a.id);
+return '<li class="card'+(l?' l'+l:'')+'"'+(hid?' style="opacity:.55"':'')+'><div><b>'+a.n+'</b><div class="tags">'+PL[a.p]+' · '+MO[a.m].toLowerCase()+' · '+durText(a)+'</div>'+pills(a,fi)+'<button type="button" class="hide" data-hide="'+a.id+'">'+(hid?'вернуть':'не предлагать')+'</button></div><div class="vote">'+voteBtns(a)+'</div></li>'}).join('');
+more.hidden=r.length<=st.lim;more.textContent='Показать ещё ('+(r.length-st.lim)+')'}
+function myItems(){
+const a=Object.entries(st.lv).filter(([i])=>ACT[+i]).map(([i,l])=>({k:'i'+i,n:ACT[+i].n,l,price:priceText(ACT[+i])}));
+const b=st.own.map((o,j)=>({k:'o'+j,n:o.n,l:o.l,price:o.c==1?'платно':'бесплатно'}));
+return a.concat(b)}
+function codeOf(){
+const o={v:5,n:st.name.trim(),s:Object.entries(st.lv).map(([i,l])=>[+i,l]),x:st.own.map(o=>[o.n,o.l,o.c])};
+return 'v5.'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function textOf(){
+const who=st.name.trim();const it=myItems();
+let s=(who?who+' выбирает':'Мой выбор')+', чем заняться:\n';
+if(!it.length)return s+'\nПока ничего не отмечено.';
+const hot=it.filter(x=>x.l===2),ok=it.filter(x=>x.l===1);
+if(hot.length)s+='\n★ Очень хочу:\n'+hot.map(x=>'• '+x.n+' — '+x.price).join('\n')+'\n';
+if(ok.length)s+='\n✓ Подходит:\n'+ok.map(x=>'• '+x.n+' — '+x.price).join('\n')+'\n';
+return s+'\nОтметь своё в подборщике и вставь это сообщение в раздел «Друзья»:\n'+codeOf()}
+function renderShort(){
+const it=myItems();
+const row=x=>'<li><span>'+(x.l===2?'★ ':'')+esc(x.n)+' <span class="note">· '+x.price+'</span></span><button class="x" type="button" data-rm="'+x.k+'">убрать</button></li>';
+const hot=it.filter(x=>x.l===2),ok=it.filter(x=>x.l===1);
+$('slBox').innerHTML=it.length?(hot.length?'<h4 class="sl">Очень хочу</h4><ul class="sl">'+hot.map(row).join('')+'</ul>':'')+(ok.length?'<h4 class="sl">Подходит</h4><ul class="sl">'+ok.map(row).join('')+'</ul>':''):'<p class="note">Нажимайте «Подходит» или «Очень хочу» у идей выше. Можно добавить свою.</p>';
+$('out').value=textOf();
+$('barText').textContent='Выбрано: '+it.length+(st.friends.length?' · друзей: '+st.friends.length:'')}
+function renderFriends(){
+$('ppl').innerHTML=st.friends.map((f,j)=>'<span class="person">'+esc(f.name)+' · '+((f.s||[]).length+(f.x||[]).length)+'<button type="button" data-fx="'+j+'" aria-label="Убрать '+esc(f.name)+'">убрать</button></span>').join('');
+const box=$('rankBox');
+if(!st.friends.length){box.innerHTML='<p class="note">Здесь появится общий рейтинг: что выбрали больше всего людей.</p>';return}
+const P=people().length;const C=consensus().slice(0,15);
+box.innerHTML='<p style="margin:4px 0 0;font-weight:500">Общий рейтинг, участников: '+P+'</p>'+(C.length?'<ol class="rank">'+C.map(c=>'<li><span class="n">'+c.n+'/'+P+'</span><span>'+esc(LBL[c.k])+(c.n===P?'<span class="all">все за</span>':'')+'</span><span class="who">'+c.v.map(v=>esc(v.who)+(v.l===2?' ★':'')).join(', ')+'</span></li>').join('')+'</ol>':'<p class="note">Пока никто ничего не выбрал.</p>')}
+function pool(){
+if(st.friends.length){const C=consensus();if(!C.length)return[];const top=C[0].n;let p=C.filter(c=>c.n===top);if(p.length<2)p=C.slice(0,6);return p.map(c=>c.k)}
+consensus();return myItems().sort((a,b)=>b.l-a.l).map(x=>x.k[0]==='o'?'x:'+x.n.trim().toLowerCase():x.k)}
+function detail(k){if(k[0]==='i'){const a=ACT[+k.slice(1)];return PL[a.p]+' · '+priceText(a)+' · '+durText(a)+' · '+PS[a.pr]}return 'своя идея'}
+function renderDecide(){
+const p=pool();
+$('poolNote').textContent=p.length?(st.friends.length?'Выбираем из лидеров общего рейтинга: ':'Выбираем из вашего списка: ')+p.length+' '+plural(p.length,'вариант','варианта','вариантов')+'.':'Сначала отметьте идеи. Если добавите друзей, выбор пойдёт из совпадений.';
+const box=$('decideBox');
+if(st.win){box.innerHTML='<div class="winner">Решено: '+esc(LBL[st.win]||'')+'<small>'+detail(st.win)+'</small></div>';return}
+const d=st.duel;
+if(d&&d.pool.length>1&&d.i<d.pool.length){box.innerHTML='<p class="note">Что из двух интереснее? Сравнение '+d.i+' из '+(d.pool.length-1)+'</p><div class="duel"><button type="button" data-duel="'+esc(d.champ)+'">'+esc(LBL[d.champ])+'</button><button type="button" data-duel="'+esc(d.pool[d.i])+'">'+esc(LBL[d.pool[d.i]])+'</button></div>';return}
+box.innerHTML=''}
+function say(id,t){$(id).textContent=t}
+function copy(text,msg){
+const manual='Не удалось скопировать. Выделите текст в поле выше и скопируйте вручную.';
+const fb=()=>{try{const ta=$('out');const old=ta.value;ta.value=text;ta.focus();ta.select();const ok=document.execCommand('copy');ta.value=old;say('status',ok?msg:manual)}catch(e){say('status',manual)}};
+try{navigator.clipboard.writeText(text).then(()=>say('status',msg)).catch(fb)}catch(e){fb()}}
+function renderAll(){renderPresets();renderWizard();renderFilters();renderList();renderShort();renderFriends();renderDecide();save()}
+function toggleF(k,v){const one=SK[k].one;let a=st.F[k]||[];
+if(a.includes(v))a=a.filter(x=>x!==v);else a=one?[v]:a.concat(v);
+if(a.length)st.F[k]=a;else delete st.F[k];st.lim=20;st.preset=null;st.luck=null}
+function lucky(){const r=shown().filter(a=>a.id!==st.luck);if(!r.length){st.luck=null;renderList();return}st.luck=r[Math.floor(Math.random()*r.length)].id;renderList();save();go('luckBox')}
+function resetDecide(){st.duel=null;st.win=null}
+function go(id){const el=$(id);if(!el)return;try{const y=el.getBoundingClientRect().top+window.pageYOffset-12;window.scrollTo(0,y)}catch(e){}}
+document.addEventListener('click',e=>{
+const gt=e.target.closest('[data-go]');if(gt){e.preventDefault();go(gt.dataset.go);return}
+const c=e.target.closest('.chip');
+if(c){if(c.disabled)return;const k=c.dataset.k;toggleF(k,c.dataset.v);if(c.classList.contains('wzc')&&SK[k].one)st.wz++;renderAll();return}
+const pr=e.target.closest('[data-pre]');
+if(pr){const i=+pr.dataset.pre;if(st.preset===i){st.F={};st.preset=null}else{st.F=JSON.parse(JSON.stringify(PRESETS[i].F));st.preset=i;st.wz=WZ.length}st.lim=20;st.luck=null;renderAll();return}
+const vb=e.target.closest('.vb');
+if(vb){const id=+vb.dataset.id,l=+vb.dataset.l;if(st.lv[id]===l)delete st.lv[id];else st.lv[id]=l;resetDecide();renderList();renderShort();renderFriends();renderDecide();save();return}
+const hd=e.target.closest('[data-hide]');
+if(hd){const id=+hd.dataset.hide;if(st.hid.includes(id))st.hid=st.hid.filter(x=>x!==id);else{st.hid.push(id);delete st.lv[id]}if(st.luck===id){st.luck=null;lucky()}renderAll();return}
+const rm=e.target.closest('[data-rm]');
+if(rm){const k=rm.dataset.rm;if(k[0]==='i')delete st.lv[+k.slice(1)];else st.own.splice(+k.slice(1),1);resetDecide();renderAll();return}
+const fx=e.target.closest('[data-fx]');
+if(fx){st.friends.splice(+fx.dataset.fx,1);resetDecide();renderAll();return}
+const du=e.target.closest('[data-duel]');
+if(du){const d=st.duel;d.champ=du.dataset.duel;d.i++;if(d.i>=d.pool.length){st.win=d.champ;st.duel=null}renderDecide();save();return}
+const b=e.target.id;
+if(b==='wzSkip'){delete st.F[WZ[st.wz].k];st.wz++;renderAll()}
+else if(b==='wzNext'){st.wz++;renderAll()}
+else if(b==='wzEnd'){st.wz=WZ.length;renderAll();go('ideas')}
+else if(b==='wzBack'){st.wz=Math.max(0,st.wz-1);renderAll()}
+else if(b==='wzAgain'){st.F={};st.preset=null;st.wz=0;renderAll()}
+else if(b==='reset'){st.F={};st.q='';$('q').value='';st.wz=0;st.lim=20;st.preset=null;st.luck=null;renderAll()}
+else if(b==='fold'){st.fold=!st.fold;renderFilters();save()}
+else if(b==='more'){st.lim+=20;renderList();save()}
+else if(b==='lucky'||b==='lucky2')lucky();
+else if(b==='showHid'){st.showHid=!st.showHid;renderAll()}
+else if(b==='copyText')copy(textOf(),'Скопировано. Отправьте друзьям вместе со ссылкой на эту страницу.');
+else if(b==='copyCode')copy(codeOf(),'Код скопирован.');
+else if(b==='cmp')importCodes();
+else if(b==='rnd'){const p=pool();if(!p.length){$('decideBox').innerHTML='<p class="note">Сначала отметьте хотя бы одну идею.</p>';return}st.duel=null;st.win=p[Math.floor(Math.random()*p.length)];renderDecide();save()}
+else if(b==='duelBtn'){const p=pool();if(p.length<2){$('decideBox').innerHTML='<p class="note">Для дуэли нужно хотя бы два варианта.</p>';return}const s=p.slice().sort(()=>Math.random()-.5);st.win=null;st.duel={pool:s,champ:s[0],i:1};renderDecide();save()}
+});
+function importCodes(){
+const ms=[...$('fr').value.matchAll(/v5\.([A-Za-z0-9_-]+)/g)];
+if(!ms.length){say('frStatus','Не нашёл код. Вставьте сообщение друга целиком: код начинается с v5.');return}
+let added=0,bad=0;
+ms.forEach(m=>{try{let s=m[1].replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
+const o=JSON.parse(decodeURIComponent(escape(atob(s))));
+if(!o||!Array.isArray(o.s))throw 0;
+const name=String(o.n||'').trim().slice(0,40)||'Друг '+(st.friends.length+1);
+const f={name,s:o.s.filter(x=>Array.isArray(x)&&ACT[x[0]]).map(x=>[+x[0],x[1]===2?2:1]),x:(o.x||[]).filter(Array.isArray).slice(0,30).map(x=>[String(x[0]).slice(0,80),x[1]===2?2:1,x[2]==1?1:0])};
+const j=st.friends.findIndex(p=>p.name===name);if(j>=0)st.friends[j]=f;else st.friends.push(f);added++}catch(e){bad++}});
+$('fr').value='';resetDecide();
+say('frStatus',(added?'Добавлено: '+added+'. ':'')+(bad?'Не удалось прочитать: '+bad+'. Проверьте, что код скопирован целиком.':''));
+renderAll()}
+$('who').addEventListener('input',e=>{st.name=e.target.value;renderShort();renderFriends();save()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;st.lim=20;renderList();save()});
+$('sort').addEventListener('change',e=>{st.sort=e.target.value;renderList();save()});
+$('ownForm').addEventListener('submit',e=>{e.preventDefault();const n=$('ownName').value.trim();if(!n)return;st.own.push({n:n.slice(0,80),l:1,c:+$('ownPay').value});$('ownName').value='';resetDecide();renderAll()});
+addEventListener('claude:export',e=>{try{e.detail.setRows('#list',shown().map(a=>({'Идея':a.n,'Где':PL[a.p],'Цена':priceText(a),'Длительность':durText(a),'Подготовка':PS[a.pr],'Еда':a.food==='0'?'нет':FS[a.food],'Как далеко':DSH[a.dist],'Мой выбор':st.lv[a.id]===2?'очень хочу':st.lv[a.id]===1?'подходит':''})))}catch(err){}});
+function start(d){
+if(d&&d.F&&Object.values(d.F).every(Array.isArray))st=Object.assign(st,d);
+else{try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)Object.assign(st,{lv:s.lv||{},hid:s.hid||[],own:s.own||[],friends:s.friends||[],name:s.name||''})}catch(e){}}
+$('who').value=st.name;$('q').value=st.q;$('sort').value=st.sort;renderAll()}
+try{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{})}catch(e){start({})}
+</script>
+</body>
+</html>
